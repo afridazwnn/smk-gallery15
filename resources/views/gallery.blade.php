@@ -423,7 +423,7 @@
                                                 @php
                                                     $fotoUtamaPopular = $popular->galery->first()->foto->where('judul', 'Foto Utama')->first() ?? $popular->galery->first()->foto->first();
                                                 @endphp
-                                                <img src="{{ asset('storage/posts/' . $fotoUtamaPopular->file) }}" 
+                                                <img src="{{ $fotoUtamaPopular ? asset('storage/posts/' . $fotoUtamaPopular->file) : asset('images/placeholder.jpg') }}" 
                                                      alt="{{ $popular->judul }}" 
                                                      class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
                                             @else
@@ -505,10 +505,11 @@
                                     @php
                                         $fotoUtama = $post->galery->first()->foto->where('judul', 'Foto Utama')->first() ?? $post->galery->first()->foto->first();
                                     @endphp
-                                    <img src="{{ asset('storage/posts/' . $fotoUtama->file) }}"
+                                    <img src="{{ $fotoUtama ? asset('storage/posts/' . $fotoUtama->file) : asset('images/placeholder.jpg') }}"
                                          alt="{{ $post->judul }}"
                                          class="w-full h-auto object-cover group-hover:scale-110 transition-transform duration-700 rounded-t-2xl"
-                                         loading="lazy">
+                                         loading="lazy"
+                                         onerror="this.onerror=null; this.src='{{ asset('images/placeholder.jpg') }}';">
                                 @else
                                     <div class="w-full aspect-[4/3] bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center">
                                         <svg class="w-16 h-16 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -921,6 +922,7 @@
                     const imageUrl = `{{ asset('storage/posts/') }}/${firstPhoto.file}`;
                     popupMainImage.src = imageUrl;
                     popupMainImage.alt = post.judul;
+                    popupMainImage.onerror = function() { this.src = '{{ asset('images/placeholder.jpg') }}'; };
                     currentImageUrl = imageUrl; // Track current image URL
                 }
 
@@ -935,6 +937,7 @@
                                 <img src="{{ asset('storage/posts/') }}/${photo.file}"
                                      alt=""
                                      class="w-full h-full object-cover"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/placeholder.jpg') }}';"
                                      onclick="changeMainImage(this, '{{ asset('storage/posts/') }}/${photo.file}')">
                             `;
                             galleryThumbnails.appendChild(thumb);
